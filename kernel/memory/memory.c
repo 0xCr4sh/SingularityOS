@@ -1,0 +1,93 @@
+#include "memory.h"
+
+void* memset(void *s, int c, size_t n)
+{
+    // Cast to unsigned char pointer to safely write raw byte values
+    unsigned char* p = (unsigned char*) s;
+    unsigned char v = (unsigned char) c;
+    
+    // Loop through and assign the byte value
+    while (n--)
+    {
+        *p++ = v;
+    }
+
+    // Returning original starting point
+    return s;
+}
+
+void *memcpy(void *dest, const void *src, size_t n) 
+{
+    // Cast the void pointers to char pointers to step byte-by-byte
+    char *d = (char *)dest;
+    const char *s = (const char *)src;
+
+    // Loop through and copy each byte
+    while (n--) {
+        *d++ = *s++;
+    }
+
+    // Returning the original destination pointer
+    return dest;
+}
+
+void* memset_dword(void* dest, uint32_t val, size_t count)
+{
+    uint32_t *p = (uint32_t *)dest;
+    
+    // Unroll the loop to write 8 pixels (32 bytes) at a time.
+    // This maximizes memory bus saturation on custom/bare-metal environments.
+    while (count >= 8)
+    {
+        p[0] = val;
+        p[1] = val;
+        p[2] = val;
+        p[3] = val;
+        p[4] = val;
+        p[5] = val;
+        p[6] = val;
+        p[7] = val;
+        p += 8;
+        count -= 8;
+    }
+
+    // Clean up any remaining pixels (less than 8)
+    while (count--)
+    {
+        *p++ = val;
+    }
+
+    return dest;
+}
+
+
+void* memmove(void *dest, const void *src, size_t n)
+{
+    /* Safe early exits for null pointers, identical regions, or zero size */
+    if (!dest || !src || dest == src || n == 0)
+    {
+        return dest;
+    }
+
+    unsigned char* d = (unsigned char*)dest;
+    unsigned char* s = (unsigned char*)src;
+
+    /* Case 1: Overlap where dest is before src (or no overlap). Copy forward. */
+    if (d < s) {
+        while(n--) {
+            *d++ = *s++;
+        }
+    }
+    /* Case 2: Overlap where dest is after src. Copy backward. */
+    else {
+        d += n;
+        s += n;
+
+        while (n--) {
+            *(--d) = *(--s);
+        }
+    }
+
+
+    return dest;
+}
