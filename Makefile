@@ -1,5 +1,5 @@
 
-# VoidOS build system
+# SingularityOS build system
 
 CC      := gcc
 LD      := ld
@@ -11,7 +11,7 @@ QEMU    := qemu-system-x86_64
 BUILD    := build
 ISO_ROOT := $(BUILD)/iso_root
 KERNEL   := $(BUILD)/kernel.elf
-ISO      := $(BUILD)/voidos.iso
+ISO      := $(BUILD)/SingularityOS.iso
 
 ASMFLAGS := -f elf64
 
@@ -85,7 +85,7 @@ $(ISO): $(KERNEL) boot/limine.conf boot/Lat2-Terminus16.psfu \
 
 	$(LIMINE) bios-install $(ISO)
 
-# Build and launch VoidOS in QEMU
+# Build and launch SingularityOS in QEMU
 run: $(ISO)
 	$(QEMU) -M q35 -m 256M \
 	    -cdrom $(ISO) -boot d \

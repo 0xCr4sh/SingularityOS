@@ -1,7 +1,7 @@
 
 /**
  * @file cpu.h
- * @brief CPU feature detection and early processor initialization for VoidOS.
+ * @brief CPU feature detection and early processor initialization for SingularityOS.
  *
  * Provides functions to query supported CPU features, cache the detected
  * features, and configure the processor's x87 FPU and SSE state.
@@ -17,7 +17,7 @@
 
 /**
  * @struct cpu_features
- * @brief Stores the CPU features detected by VoidOS.
+ * @brief Stores the CPU features detected by SingularityOS.
  *
  * Each field indicates whether the processor reports support for the
  * corresponding instruction-set extension.
