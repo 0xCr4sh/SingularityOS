@@ -31,7 +31,16 @@ struct tss {
     uint16_t iomap_base;
 } __attribute__((packed));
 
+_Static_assert(sizeof(struct tss) == 104, "Invalid TSS structure size");
+
 /**
  * @brief Initializes the Task State Segment.
  */
 void tss_init(void);
+
+/**
+ * @brief Reads the current Task Register selector.
+ *
+ * @return Current Task Register selector.
+ */
+uint16_t tss_get_selector(void);

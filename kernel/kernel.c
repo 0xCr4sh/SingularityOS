@@ -5,6 +5,7 @@
 #include <kernel/cpu/cpu.h>
 #include <kernel/arch/x86_64/idt/idt.h>
 #include <kernel/arch/x86_64/gdt/gdt.h>
+#include <kernel/arch/x86_64/tss/tss.h>
 
 void kernel_main(void)
 {
@@ -32,9 +33,10 @@ void kernel_main(void)
 
 
     gdt_init();
+    tss_init();
     idt_init();
     
-    console_printf("Starting Singularity...\n");
+    console_printf("Starting SingularityOS...\n");
 
     halt:
     for (;;) {

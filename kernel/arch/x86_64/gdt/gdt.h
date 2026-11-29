@@ -4,11 +4,12 @@
 #include <kernel/arch/x86_64/idt/idt.h>
 
 /**
- * @brief Number of entries in the Global Descriptor Table.
+ * @brief Number of 8-byte slots in the Global Descriptor Table.
  *
- * Each standard GDT descriptor occupies 8 bytes.
+ * Some descriptors, such as a 64-bit TSS descriptor, occupy
+ * multiple consecutive slots.
  */
-#define GDT_ENTRIES 3
+#define GDT_ENTRIES 5
 
 /**
  * @brief Selector for the kernel's 64-bit code segment.
@@ -23,6 +24,15 @@
  * Refers to GDT entry 2 (2 * 8 = 0x10).
  */
 #define GDT_KERNEL_DATA_SELECTOR 0x10
+
+/**
+ * @brief Selector for the task state segment.
+ * 
+ * @note Uses 2 entries (3 and 4)
+ * 
+ * Refers to GDT entry 3 (3 * 8 = 0x18)
+*/
+#define GDT_TSS_SELECTOR         0x18
 
 /**
  * @brief GDTR (Global Descriptor Table Register) memory structure.
@@ -76,3 +86,11 @@ void gdt_dump(const struct gdtr *gdtr);
  * @return Pointer to the GDTR structure.
  */
 const struct gdtr *gdt_get_descriptor(void);
+
+/**
+ * @brief Installs a 64-bit TSS descriptor into the GDT.
+ *
+ * @param base  Linear address of the TSS.
+ * @param limit Size of the TSS minus one.
+ */
+void gdt_set_tss(uint64_t base, uint32_t limit);

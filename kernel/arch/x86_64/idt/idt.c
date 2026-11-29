@@ -62,6 +62,7 @@ static void (*isr_stubs[32])(void) = {
  */
 static void idt_load(const struct idtr *descriptor)
 {
+    // lidt [address]
     __asm__ volatile(
         "lidt %0"
         :
@@ -83,15 +84,16 @@ void idt_init(void)
         idt[i] = (struct idt_entry){0};
     }
 
+    for (uint8_t i = 0; i < 32; i++)
+    {
+        uint8_t ist = (i == 8) ? 1 : 0;
+        idt_set_entry(i, isr_stubs[i], GDT_KERNEL_CODE_SELECTOR, 0x8E, ist);
+    }
+
     idtr.limit = (sizeof(struct idt_entry) * 256) - 1;
     idtr.base  = (uint64_t)idt;
 
     idt_load(&idtr);
-
-    for (uint8_t i = 0; i < 32; i++)
-    {
-        idt_set_entry(i, isr_stubs[i], GDT_KERNEL_CODE_SELECTOR, 0x8E, 0);
-    }
 }
 
 

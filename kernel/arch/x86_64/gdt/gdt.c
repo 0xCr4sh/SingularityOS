@@ -121,3 +121,37 @@ const struct gdtr *gdt_get_descriptor(void)
 {
     return &gdt_descriptor;
 }
+
+/**
+ * @brief Installs a 64-bit TSS descriptor into GDT entries 3 and 4.
+ *
+ * @param base  Linear address of the TSS.
+ * @param limit Size of the TSS minus one.
+ */
+void gdt_set_tss(uint64_t base, uint32_t limit)
+{
+    uint64_t low = 0;
+    uint64_t high = 0;
+
+    /* Lower 16 bits of the limit. */
+    low |= (uint64_t)(limit & 0xFFFF);
+
+    /* Lower 24 bits of the base address. */
+    low |= (base & 0xFFFFFF) << 16;
+
+    /* Access byte: Present, Ring 0, Available 64-bit TSS. */
+    low |= 0x89ULL << 40;
+
+    /* Upper 4 bits of the limit. */
+    low |= ((uint64_t)(limit >> 16) & 0xF) << 48;
+
+    /* Upper 8 bits of the lower descriptor's base address. */
+    low |= ((base >> 24) & 0xFF) << 56;
+
+    /* Upper 32 bits of the base address. */
+    high = base >> 32;
+
+    /* Install the two descriptor halves. */
+    gdt[3] = low;
+    gdt[4] = high;
+}
