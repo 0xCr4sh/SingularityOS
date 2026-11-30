@@ -1,3 +1,36 @@
+/**
+ * @file memory.c
+ * @brief Implements low-level memory manipulation routines for the kernel.
+ *
+ * @details Provides implementations of fundamental memory operations
+ *          without relying on the standard C library.
+ *
+ *          Implements byte-wise memory initialization through memset(),
+ *          non-overlapping memory copying through memcpy(), and
+ *          overlap-safe memory movement through memmove().
+ *
+ *          Also provides memset_dword(), which initializes memory
+ *          using repeated 32-bit values and processes multiple
+ *          elements per iteration.
+ *
+ *          These routines operate directly on memory addresses and
+ *          are used throughout the kernel for framebuffer operations,
+ *          memory initialization, and data movement.
+ *
+ * @author ridham
+ * @date 2026-10-30
+ *
+ * @note The implementation performs no dynamic memory allocation.
+ *
+ * @note These routines are intended for a freestanding kernel
+ *       environment without standard library dependencies.
+ *
+ * @warning Callers are responsible for providing valid memory
+ *          regions with sufficient capacity and appropriate alignment.
+ *
+ * @bug No known bugs.
+ */
+
 #include "memory.h"
 
 void* memset(void *s, int c, size_t n)
@@ -19,8 +52,8 @@ void* memset(void *s, int c, size_t n)
 void *memcpy(void *dest, const void *src, size_t n) 
 {
     // Cast the void pointers to char pointers to step byte-by-byte
-    char *d = (char *)dest;
-    const char *s = (const char *)src;
+    unsigned char *d = (unsigned char *)dest;
+    const unsigned char *s = (const unsigned char *)src;
 
     // Loop through and copy each byte
     while (n--) {
@@ -73,7 +106,7 @@ void* memmove(void *dest, const void *src, size_t n)
     unsigned char* s = (unsigned char*)src;
 
     /* Case 1: Overlap where dest is before src (or no overlap). Copy forward. */
-    if (d < s) {
+    if ((uintptr_t)d < (uintptr_t)s) {
         while(n--) {
             *d++ = *s++;
         }

@@ -1,3 +1,17 @@
+/**
+ * @file boot.c
+ * @brief Implements boot information initialization.
+ *
+ * @details Collects bootloader-provided resources required by the kernel,
+ *          including framebuffer information and the font module.
+ *
+ *          Uses the Limine interface to retrieve these resources and
+ *          populate the kernel's boot_info structure.
+ *
+ * @author Ridham
+ * @date 2026-10-28
+ */
+
 #include "boot.h"
 #include "limine.h"
 

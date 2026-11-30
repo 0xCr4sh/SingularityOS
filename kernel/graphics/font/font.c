@@ -1,3 +1,38 @@
+
+/**
+ * @file font.c
+ * @brief Implements PSF2 bitmap font loading and glyph access.
+ *
+ * @details Provides implementations for parsing, validating, and
+ *          accessing PSF2 (PC Screen Font version 2) bitmap fonts.
+ *
+ *          The font initialization routine validates the PSF2 magic
+ *          number, header metadata, font dimensions, glyph count,
+ *          glyph storage requirements, and available font data before
+ *          initializing the font structure.
+ *
+ *          Individual glyphs are accessed through font_get_glyph(),
+ *          which calculates the corresponding bitmap address using
+ *          the font's glyph data offset and bytes-per-glyph metadata.
+ *
+ *          Font data is accessed directly from the original memory
+ *          region without copying or dynamically allocating memory.
+ *
+ * @author ridham
+ * @date 2026-10-29
+ *
+ * @note This implementation supports the PSF2 font format.
+ *
+ * @note Font data must remain accessible and unchanged while the
+ *       initialized font structure is in use.
+ *
+ * @warning Callers are responsible for ensuring that the supplied
+ *          font data resides in a valid memory region.
+ *
+ * @bug No known bugs.
+ */
+
+
 #include "font.h"
 
 struct psf2_header
@@ -16,7 +51,7 @@ bool font_init(struct font *font, const void *data, size_t size)
 {
     if (!font || !data ||
         size < sizeof(struct psf2_header))
-        return 0;
+        return false;
 
     const uint8_t *bytes = data;
 

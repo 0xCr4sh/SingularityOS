@@ -10,7 +10,7 @@
 
 #include "framebuffer.h"
 #include <stddef.h>
-#include <kernel/memory/memory.h>
+#include <kernel/lib/memory/memory.h>
 
 /**
  * @brief Active framebuffer used by the kernel.

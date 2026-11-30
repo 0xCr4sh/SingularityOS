@@ -1,10 +1,38 @@
 /**
  * @file text.c
  * @brief Implements bitmap-font character and string rendering.
+ *
+ * @details Provides implementations for rendering individual glyphs
+ *          and null-terminated strings directly onto the kernel framebuffer.
+ *
+ *          Individual glyphs are rendered by examining their bitmap data
+ *          pixel by pixel. Set bits are mapped to the foreground color,
+ *          while unset bits are mapped to the background color.
+ *
+ *          String rendering builds upon the individual glyph rendering
+ *          routine and advances the drawing position according to the
+ *          font dimensions.
+ *
+ *          Supports basic text control characters, including newline,
+ *          carriage return, and horizontal tab.
+ *
+ * @author ridham
+ * @date 2026-10-29
+ *
+ * @note Uses the bitmap font interface provided by font.h.
+ *
+ * @note Rendering is performed directly through the framebuffer
+ *       pixel drawing interface.
+ *
+ * @warning The supplied font must be successfully initialized before
+ *          being used for rendering.
+ *
+ * @bug No known bugs.
  */
 
+
 #include "text.h"
-#include <kernel/framebuffer/framebuffer.h>
+#include <kernel/graphics/framebuffer/framebuffer.h>
 
 /**
  * @brief Draws a single glyph onto the framebuffer.

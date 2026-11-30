@@ -1,3 +1,32 @@
+/**
+ * @file limine.h
+ * @brief Provides the Limine boot protocol definitions and interfaces.
+ *
+ * @details Contains the structures, constants, macros, and request
+ *          definitions required to communicate with the Limine bootloader.
+ *
+ *          These definitions allow the kernel to request boot-time
+ *          information and services, including:
+ *
+ *          - Memory map information.
+ *          - Framebuffer information.
+ *          - Kernel and module information.
+ *          - Higher-half direct mapping information.
+ *          - Bootloader and firmware information.
+ *
+ *          This file is provided by the Limine project and is not
+ *          authored or maintained as part of Singularity.
+ *
+ * @see https://github.com/limine-bootloader/limine
+ *
+ * @note Refer to the original Limine documentation for protocol
+ *       specifications, supported revisions, and usage requirements.
+ *
+ * @copyright Refer to the original copyright and license notices
+ *            included with this file.
+ */
+
+
 /* BSD Zero Clause License */
 
 /* Copyright (C) 2022-2025 mintsuki and contributors.

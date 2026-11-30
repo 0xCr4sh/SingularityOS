@@ -1,3 +1,29 @@
+/**
+ * @file idt.c
+ * @brief Implements Interrupt Descriptor Table management for x86-64.
+ *
+ * @details Provides functionality for constructing, configuring,
+ *          and loading the Interrupt Descriptor Table (IDT).
+ *
+ *          Initializes all 256 IDT entries, registers the available
+ *          CPU exception handlers (vectors 0-31), and prepares the
+ *          IDTR descriptor for loading through the LIDT instruction.
+ *
+ *          Also configures the Double Fault exception to use a
+ *          dedicated Interrupt Stack Table (IST) entry.
+ *
+ * @author ridham
+ * @date 2026-10-30
+ *
+ * @note Exception handler stubs are provided by the architecture-
+ *       specific assembly implementation.
+ *
+ * @note The IDT is loaded using the LIDT instruction.
+ *
+ * @bug No known bugs.
+ */
+
+
 #include "idt.h"
 #include <kernel/arch/x86_64/gdt/gdt.h>
 

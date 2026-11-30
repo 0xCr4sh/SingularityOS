@@ -1,3 +1,36 @@
+/**
+ * @file tss.c
+ * @brief Implements Task State Segment management for x86-64.
+ *
+ * @details Provides functionality for initializing and activating
+ *          the kernel's Task State Segment (TSS).
+ *
+ *          Allocates dedicated kernel stacks for privilege-level
+ *          transitions and Double Fault exception handling.
+ *
+ *          Configures RSP0 for Ring 0 stack switching and IST1
+ *          for the Double Fault exception stack.
+ *
+ *          Installs the TSS descriptor into the Global Descriptor
+ *          Table (GDT) and loads the Task Register using the
+ *          architecture-specific LTR instruction.
+ *
+ *          Also provides functionality for inspecting the currently
+ *          loaded Task Register selector.
+ *
+ * @author ridham
+ * @date 2026-11-02
+ *
+ * @note The TSS descriptor occupies two consecutive GDT entries.
+ *
+ * @note The kernel and Double Fault stacks are statically allocated
+ *       and aligned to 16 bytes.
+ *
+ * @warning The GDT must be initialized before the TSS is activated.
+ *
+ * @bug No known bugs.
+ */
+
 #include "tss.h"
 #include <kernel/arch/x86_64/gdt/gdt.h>
 

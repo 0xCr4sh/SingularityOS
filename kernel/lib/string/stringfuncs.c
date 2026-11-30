@@ -1,3 +1,39 @@
+
+/**
+ * @file stringfuncs.c
+ * @brief Implements low-level string manipulation and conversion routines.
+ *
+ * @details Provides implementations of fundamental string operations
+ *          without relying on the standard C library.
+ *
+ *          Implements in-place character sequence reversal through
+ *          strrev(), optimized null-terminated string length
+ *          calculation through strlen(), and integer-to-string
+ *          conversion for signed and unsigned 64-bit integers.
+ *
+ *          The string length implementation uses machine-word-sized
+ *          reads and bitwise operations to accelerate null-byte
+ *          detection.
+ *
+ *          Integer conversion supports bases 2 through 16 and
+ *          handles the minimum signed 64-bit integer without
+ *          triggering signed integer overflow.
+ *
+ * @author ridham
+ * @date 2026-10-29
+ *
+ * @note These routines are intended for a freestanding kernel
+ *       environment without standard library dependencies.
+ *
+ * @note No dynamic memory allocation is performed.
+ *
+ * @warning Callers are responsible for providing valid memory
+ *          regions and sufficiently sized destination buffers.
+ *
+ * @bug No known bugs.
+ */
+
+
 #include "stringfuncs.h"
 #include <stdint.h>
 
@@ -23,7 +59,7 @@ void strrev(char *str, size_t size) {
     }
 }
 
-size_t strlen(char* str)
+size_t strlen(const char* str)
 {
     const char *s = str;
 
@@ -103,8 +139,8 @@ char* int64_to_string(int64_t value, char *buffer, uint8_t base)
 
     if (value == 0)
     {
-        *buffer++ = '0';
-        *buffer = '\0';
+        buffer[0] = '0';
+        buffer[1] = '\0';
         return buffer;
     }
     if (value < 0)

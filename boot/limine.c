@@ -1,3 +1,45 @@
+/**
+ * @file limine.c
+ * @brief Implements communication with the Limine bootloader.
+ *
+ * @details Provides the bootloader request declarations and
+ *          implementations required to retrieve selected resources
+ *          from Limine.
+ *
+ *          Declares the required Limine request markers, base revision,
+ *          framebuffer request, and module request in their designated
+ *          linker sections.
+ *
+ *          Implements the following operations:
+ *
+ *          - Framebuffer retrieval: Obtains framebuffer properties
+ *            from the Limine framebuffer response and transfers them
+ *            into the kernel framebuffer structure.
+ *
+ *          - Font module retrieval: Obtains the address and size of
+ *            the first loaded module supplied through the Limine
+ *            module response.
+ *
+ *          These operations allow the kernel to access bootloader-
+ *          provided resources without directly managing the underlying
+ *          boot protocol structures throughout the kernel.
+ *
+ * @note Uses the official Limine protocol definitions.
+ *
+ * @note The framebuffer and font data are provided by the bootloader.
+ *       This module does not allocate or copy their underlying memory.
+ *
+ * @warning Limine requests must remain present in the designated
+ *          linker sections and must not be removed by the compiler
+ *          or linker.
+ *
+ * @author ridham
+ * @date 2026-10-28
+ *
+ * @bug No known bugs.
+ */
+
+
 #include <include/limine.h>
 #include "limine.h"
 #include "boot.h"

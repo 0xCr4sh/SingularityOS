@@ -1,8 +1,77 @@
+/**
+ * @file console.c
+ * @brief Implements the kernel framebuffer text console.
+ *
+ * @details Provides the implementation of the kernel's text-based
+ *          console, rendering characters and formatted strings
+ *          directly onto the framebuffer.
+ *
+ *          Initializes and maintains the bootloader-provided font,
+ *          tracks the console cursor position, and manages the
+ *          foreground and background text colors.
+ *
+ *          Implements character output, string output, formatted
+ *          printing, literal string rendering, and framebuffer
+ *          clearing.
+ *
+ *          Also provides automatic horizontal line wrapping and
+ *          vertical scrolling by moving existing framebuffer
+ *          contents and clearing the newly available text rows.
+ *
+ * @author ridham
+ * @date 2026-10-29
+ *
+ * @note Depends on the framebuffer, font rendering, string,
+ *       formatting, and memory utility subsystems.
+ *
+ * @note The console uses framebuffer pixel coordinates for cursor
+ *       positioning and framebuffer pitch for memory operations.
+ *
+ * @warning The console must be initialized with valid bootloader
+ *          framebuffer and font information before rendering text.
+ *
+ * @bug No known bugs.
+ *//**
+ * @file console.c
+ * @brief Implements the kernel framebuffer text console.
+ *
+ * @details Provides the implementation of the kernel's text-based
+ *          console, rendering characters and formatted strings
+ *          directly onto the framebuffer.
+ *
+ *          Initializes and maintains the bootloader-provided font,
+ *          tracks the console cursor position, and manages the
+ *          foreground and background text colors.
+ *
+ *          Implements character output, string output, formatted
+ *          printing, literal string rendering, and framebuffer
+ *          clearing.
+ *
+ *          Also provides automatic horizontal line wrapping and
+ *          vertical scrolling by moving existing framebuffer
+ *          contents and clearing the newly available text rows.
+ *
+ * @author ridham
+ * @date 2026-11-30
+ *
+ * @note Depends on the framebuffer, font rendering, string,
+ *       formatting, and memory utility subsystems.
+ *
+ * @note The console uses framebuffer pixel coordinates for cursor
+ *       positioning and framebuffer pitch for memory operations.
+ *
+ * @warning The console must be initialized with valid bootloader
+ *          framebuffer and font information before rendering text.
+ *
+ * @bug No known bugs.
+ */
+
 #include <stdarg.h>
-#include <kernel/framebuffer/framebuffer.h>
-#include <kernel/string/stringfuncs.h>
-#include <kernel/memory/memory.h>
-#include "text.h"
+#include <kernel/graphics/framebuffer/framebuffer.h>
+#include <kernel/lib/string/stringfuncs.h>
+#include <kernel/lib/format/format.h>
+#include <kernel/lib/memory/memory.h>
+#include <kernel/graphics/text/text.h>
 #include "console.h"
 
 /* Parsed font loaded from the bootloader's font module. */
@@ -119,167 +188,16 @@ void console_write(const char *str)
  */
 void console_printf(const char *format, ...)
 {
+    char buffer[2048];
+
     va_list args;
     va_start(args, format);
 
-    for (const char *traverse = format; *traverse != '\0'; traverse++)
-    {
-        /* Print ordinary characters directly. */
-        if (__builtin_expect(*traverse != '%', 1))
-        {
-            console_putchar(*traverse);
-            continue;
-        }
-
-        /* Move to the character following '%'. */
-        traverse++;
-
-        /* Ignore a trailing '%' with no format specifier. */
-        if (*traverse == '\0')
-        {
-            console_putchar('%');
-            break;
-        }
-
-        /* Helper macro to cut down repetitive boilerplate for printing integers */
-        #define PRINT_NUM(type, is_signed, base) do { \
-            type num = va_arg(args, type); \
-            char buffer[32]; \
-            if (is_signed) int64_to_string((int64_t)num, buffer, base); \
-            else uint64_to_string((uint64_t)num, buffer, base); \
-            console_rawprint(buffer); \
-        } while(0)
-
-        switch (*traverse)
-        {
-        case 'd':
-            PRINT_NUM(int, true, 10);
-            break;
-
-        case 'u':
-            PRINT_NUM(unsigned int, false, 10);
-            break;
-
-        case 'o':
-            PRINT_NUM(unsigned int, false, 8);
-            break;
-
-        case 'x':
-            PRINT_NUM(unsigned int, false, 16);
-            break;
-
-        case 'p':
-            {
-                /* 
-                 * Support for %p pointer printing.
-                 * Fetches the void* pointer value, casts it, prints a 0x prefix,
-                 * and outputs the hex address using the unified macro.
-                 */
-                void *ptr = va_arg(args, void *);
-                console_rawprint("0x");
-                
-                char buffer[32];
-                uint64_to_string((uint64_t)(uintptr_t)ptr, buffer, 16);
-                console_rawprint(buffer);
-                break;
-            }
-
-        case 'l':
-            traverse++; /* Consume the first 'l' to see what follows */
-            
-            if (*traverse == 'l')
-            {
-                traverse++; /* Consume the second 'l' */
-                if (*traverse == 'd')
-                {
-                    PRINT_NUM(long long int, true, 10); /* Support for %lld */
-                }
-                else if (*traverse == 'u')
-                {
-                    PRINT_NUM(unsigned long long int, false, 10); /* Support for %llu */
-                }
-                else if (*traverse == 'o')
-                {
-                    PRINT_NUM(unsigned long long int, false, 8);
-                }
-                else if (*traverse == 'x')
-                {
-                    PRINT_NUM(unsigned long long int, false, 16);
-                }
-                else if (*traverse == '\0')
-                {
-                    traverse--;
-                    break;
-                }
-                else
-                {
-                    /* Unsupported character following '%ll', print safely */
-                    console_putchar('%');
-                    console_putchar('l');
-                    console_putchar('l');
-                    console_putchar(*traverse);
-                }
-            }
-            else if (*traverse == 'd')
-            {
-                PRINT_NUM(long int, true, 10); /* Support for %ld */
-            }
-            else if (*traverse == 'u')
-            {
-                PRINT_NUM(unsigned long int, false, 10); /* Support for %lu */
-            }
-            else if (*traverse == 'o')
-            {
-                PRINT_NUM(unsigned long int, false, 8);
-            }
-            else if (*traverse == 'x')
-            {
-                PRINT_NUM(unsigned long int, false, 16);
-            }
-            else if (*traverse == '\0')
-            {
-                /* Handle edge case where format ends abruptly with '%l' */
-                traverse--;
-                break;
-            }
-            else
-            {
-                /* Unsupported character following '%l', print safely */
-                console_putchar('%');
-                console_putchar('l');
-                console_putchar(*traverse);
-            }
-            break;
-
-        case 'c':
-            /* Variadic char arguments are promoted to int. */
-            console_putchar((uint8_t)va_arg(args, int));
-            break;
-
-        case 's':
-            {
-                /* Replace a null string pointer with a readable fallback. */
-                const char *str = va_arg(args, const char *);
-                console_write(str ? str : "(null)");
-                break;
-            }
-
-        case '%':
-            /* Print a literal percent sign. */
-            console_putchar('%');
-            break;
-
-        default:
-            /* Preserve unsupported format sequences. */
-            console_putchar('%');
-            console_putchar(*traverse);
-            break;
-        }
-        
-        #undef PRINT_NUM
-    }
+    vformat_string(buffer, sizeof(buffer), format, args);
 
     va_end(args);
+
+    console_write(buffer);
 }
 
 /*

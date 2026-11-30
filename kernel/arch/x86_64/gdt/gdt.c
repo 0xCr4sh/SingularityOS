@@ -1,7 +1,33 @@
+/**
+ * @file gdt.c
+ * @brief Implements Global Descriptor Table management for x86-64.
+ *
+ * @details Provides functionality for constructing and loading the
+ *          Global Descriptor Table (GDT), inspecting the CPU's current
+ *          descriptor table state, and dumping GDT entries for debugging.
+ *
+ *          Also implements the installation of a 64-bit Task State
+ *          Segment (TSS) descriptor into the GDT.
+ *
+ *          The GDT contains the null descriptor, kernel code segment,
+ *          kernel data segment, and a two-slot TSS descriptor.
+ *
+ * @author ridham
+ * @date 2026-11-1
+ *
+ * @note The GDT is loaded using the architecture-specific
+ *       `gdt_load` assembly routine.
+ *
+ * @note The TSS descriptor occupies two consecutive 8-byte entries.
+ *
+ * @bug No known bugs.
+ */
+
+
 #include "gdt.h"
 #include <stddef.h>
-#include <kernel/text/console.h>
-#include <kernel/serial/serial.h>
+#include <kernel/console/console.h>
+#include <kernel/driver/serial/serial.h>
 
 
 /**
@@ -30,12 +56,7 @@ static uint64_t gdt[GDT_ENTRIES];
  */
 static struct gdtr gdt_descriptor;
 
-/**
- * @brief Constructs the Global Descriptor Table.
- *
- * Initializes all GDT entries and prepares the GDTR structure.
- *
- */
+
 void gdt_init(void)
 {
     /** @brief Entry 0: Null descriptor. */
@@ -65,16 +86,6 @@ void gdt_init(void)
 }
 
 
-/**
- * @brief Inspects the descriptor table state provided by the bootloader.
- *
- * Reads the current GDTR, IDTR and code segment selector without
- * modifying any CPU state.
- *
- * @param gdtr Pointer to receive the current GDTR.
- * @param idtr Pointer to receive the current IDTR.
- * @param cs   Pointer to receive the current CS selector.
- */
 void gdt_inspect_cpu_state(
     struct gdtr *gdtr,
     struct idtr *idtr,
@@ -91,11 +102,7 @@ void gdt_inspect_cpu_state(
     __asm__ volatile ("mov %%cs, %0" : "=r" (*cs));
 }
 
-/**
- * @brief Prints the entries of the currently loaded GDT.
- *
- * @param gdtr Pointer to the current GDTR.
- */
+
 void gdt_dump(const struct gdtr *gdtr)
 {
     const volatile uint64_t *entries =
@@ -110,24 +117,13 @@ void gdt_dump(const struct gdtr *gdtr)
     }
 }
 
-/**
- * @brief Returns the prepared GDTR descriptor.
- *
- * @note `gdt_init(void)` must be called once before calling this function.
- * 
- * @return Pointer to the GDTR structure.
- */
+
 const struct gdtr *gdt_get_descriptor(void)
 {
     return &gdt_descriptor;
 }
 
-/**
- * @brief Installs a 64-bit TSS descriptor into GDT entries 3 and 4.
- *
- * @param base  Linear address of the TSS.
- * @param limit Size of the TSS minus one.
- */
+
 void gdt_set_tss(uint64_t base, uint32_t limit)
 {
     uint64_t low = 0;

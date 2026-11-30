@@ -1,3 +1,22 @@
+/**
+ * @file gdt.h
+ * @brief Defines the Global Descriptor Table (GDT) interface for x86-64.
+ *
+ * @details Declares GDT configuration constants, segment selectors,
+ *          the GDTR structure, and functions for initializing,
+ *          inspecting, and managing the Global Descriptor Table.
+ *
+ *          Also provides support for installing a 64-bit Task State
+ *          Segment (TSS) descriptor into the GDT.
+ *
+ * @author ridham
+ * @date 2026-11-1
+ *
+ * @note Intended for the x86-64 architecture.
+ *
+ * @bug No known bugs.
+ */
+
 #pragma once
 
 #include <stdint.h>
@@ -46,6 +65,7 @@ struct gdtr {
     uint16_t limit; /**< Size of the GDT in bytes minus 1. */
     uintptr_t base; /**< 64-bit linear address of the GDT. */
 } __attribute__((packed));
+
 
 /**
  * @brief Initializes the Global Descriptor Table.
