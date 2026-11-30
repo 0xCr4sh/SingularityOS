@@ -34,7 +34,7 @@
 
 #include "exception.h"
 #include <kernel/defs.h>
-#include <kernel/console/console.h>
+#include <kernel/graphics/console/console.h>
 #include <kernel/driver/serial/serial.h>
 
 

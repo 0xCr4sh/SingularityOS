@@ -26,7 +26,7 @@
 
 #include "gdt.h"
 #include <stddef.h>
-#include <kernel/console/console.h>
+#include <kernel/graphics/console/console.h>
 #include <kernel/driver/serial/serial.h>
 
 

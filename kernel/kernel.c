@@ -38,7 +38,7 @@
 #include <boot/boot.h>
 #include <kernel/driver/serial/serial.h>
 #include <kernel/graphics/framebuffer/framebuffer.h>
-#include <kernel/console/console.h>
+#include <kernel/graphics/console/console.h>
 #include <kernel/cpu/cpu.h>
 #include <kernel/arch/x86_64/idt/idt.h>
 #include <kernel/arch/x86_64/gdt/gdt.h>
