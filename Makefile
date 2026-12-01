@@ -83,8 +83,6 @@ $(ISO): $(KERNEL) boot/limine.conf boot/Lat2-Terminus16.psfu \
 	    $(ISO_ROOT) \
 	    -o $(ISO)
 
-	$(LIMINE) bios-install $(ISO)
-
 # Build and launch SingularityOS in QEMU
 run: $(ISO)
 	$(QEMU) -M q35 -m 256M \

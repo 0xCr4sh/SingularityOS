@@ -43,6 +43,8 @@
 #include <kernel/arch/x86_64/idt/idt.h>
 #include <kernel/arch/x86_64/gdt/gdt.h>
 #include <kernel/arch/x86_64/tss/tss.h>
+#include <kernel/driver/input/ps2/ps2_controller.h>
+#include <kernel/driver/input/ps2/ps2_keyboard.h>
 
 /**
  * @brief Kernel entry point.
@@ -83,12 +85,50 @@ void kernel_main(void)
         goto halt;
     }
 
-
     gdt_init();
     tss_init();
     idt_init();
-    
-    console_printf("Starting SingularityOS...\n");
+
+    if (!ps2_controller_init())
+    {
+        console_printf("ps2 controller driver failure: ps2_controller_init failed.\n");
+        serial_printf("ps2 controller driver failure: ps2_controller_init failed.\n");
+        goto halt;
+    }
+
+    if (!ps2_keyboard_init())
+    {
+        console_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
+        serial_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
+    }
+
+    console_printf("Booting SingularityOS.\n");
+
+
+    struct ps2_scancode_decoder decoder = {0};
+    struct keyboard_state keyboard = {0};
+
+    while (true) {
+        keyboard_begin_frame(&keyboard);
+
+
+        uint8_t scancode;
+
+        if (!ps2_keyboard_poll(&scancode))
+            continue;
+
+        struct ps2_key_event event;
+
+        if (!ps2_scancode_decode(&decoder, scancode, &event))
+            continue;
+
+        ps2_keyboard_process_event(&keyboard, &event);
+
+        if (keyboard_is_key_down(&keyboard, KEY_W)) {
+            console_printf("w");
+        }
+    }
+
 
     halt:
     for (;;) {

@@ -122,3 +122,29 @@ void* memset_dword(void* dest, uint32_t val, size_t count);
  *       is NULL, when both pointers are identical, or when @p n is zero.
  */
 void* memmove(void *dest, const void *src, size_t n);
+
+
+/**
+ * @brief Compares two memory blocks byte by byte.
+ *
+ * @details Compares the first @p num bytes of two memory blocks,
+ *          treating each byte as an unsigned value.
+ *
+ *          Comparison stops at the first differing byte.
+ *
+ * @param ptr1 Pointer to the first memory block.
+ * @param ptr2 Pointer to the second memory block.
+ * @param num  Number of bytes to compare.
+ *
+ * @return A negative value if the first memory block is less than the second.
+ * @return Zero if both memory blocks are identical.
+ * @return A positive value if the first memory block is greater than the second.
+ *
+ * @note The comparison is performed lexicographically.
+ * @note A comparison of zero bytes always returns zero.
+ * @note This function does not modify either memory block.
+ *
+ * @warning Both pointers must reference valid memory regions containing
+ *          at least @p num readable bytes when @p num is non-zero.
+ */
+int memcmp(const void* ptr1, const void* ptr2, size_t num);

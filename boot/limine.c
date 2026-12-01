@@ -45,34 +45,43 @@
 #include "boot.h"
 
 __attribute__((used, section(".limine_requests")))
-static volatile LIMINE_BASE_REVISION(3)
+static volatile uint64_t limine_base_revision[] = LIMINE_BASE_REVISION(6);
 
 __attribute__((used, section(".limine_requests_start")))
-static volatile uint64_t limine_requests_start_marker[4] = {
-    0xf6b8f4b39de7d1ae,
-    0xfab91a6940fcb9cf,
-    0x785c6ed015d3e316,
-    0x181e920a7852b9d9
+static volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_framebuffer_request framebuffer_request = {
+    .id = LIMINE_FRAMEBUFFER_REQUEST_ID,
+    .revision = 0
 };
 
-__attribute__((used, section(".limine_requests")))
-static volatile struct limine_framebuffer_request framebuffer_request = {
-    .id = LIMINE_FRAMEBUFFER_REQUEST,
-    .revision = 0,
-    .response = 0
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_module_request font_request = {
+    .id = LIMINE_MODULE_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_rsdp_request rsdp_request = {
+    .id = LIMINE_RSDP_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_hhdm_request hhdm_request = {
+    .id = LIMINE_HHDM_REQUEST_ID,
+    .revision = 0
+};
+
+__attribute__((used, section(".limine_requests"), aligned(8)))
+static volatile struct limine_memmap_request memmap_request = {
+    .id = LIMINE_MEMMAP_REQUEST_ID,
+    .revision = 0
 };
 
 __attribute__((used, section(".limine_requests_end")))
-static volatile uint64_t limine_requests_end_marker[2] = {
-    0xadc0e0531bb10d03,
-    0x9572709f31764c62
-};
-
-static volatile struct limine_module_request font_request
-__attribute__((used, section(".limine_requests"), aligned(8))) = {
-    .id = LIMINE_MODULE_REQUEST,
-    .revision = 0
-};
+static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
 int limine_framebuffer_init(volatile struct framebuffer* boot_fb)
 {
@@ -83,8 +92,8 @@ int limine_framebuffer_init(volatile struct framebuffer* boot_fb)
         framebuffer_request.response;
 
     if (response->framebuffer_count == 0 ||
-        response->framebuffers == 0 ||
-        response->framebuffers[0] == 0)
+        response->framebuffers      == 0 ||
+        response->framebuffers[0]   == 0)
         return 0;
 
 
@@ -104,7 +113,7 @@ int limine_framebuffer_init(volatile struct framebuffer* boot_fb)
 }
 
 
-int limint_load_font(void** address, uint64_t* size)
+int limine_load_font(void** address, uint64_t* size)
 {
     if (font_request.response == 0 || font_request.response->module_count == 0) {
         // Font module wasn't loaded.
@@ -118,6 +127,59 @@ int limint_load_font(void** address, uint64_t* size)
 
     *address = (void*)font_data;
     *size = font_size;
+
+    return 1;
+}
+
+
+int limine_get_rsdp_address(uint64_t* address)
+{
+    if (!address || !rsdp_request.response)
+        return 0;
+
+    if (!rsdp_request.response->address)
+        return 0;
+
+    *address = (uint64_t)(uintptr_t)rsdp_request.response->address;
+
+    return 1;
+}
+
+
+int limine_get_hhdm_offset(uint64_t* offset)
+{
+    if (!offset || !hhdm_request.response)
+        return 0;
+
+    *offset = hhdm_request.response->offset;
+    return 1;
+}
+
+
+int limine_get_memory_map(volatile struct limine_memmap_response** response)
+{
+    if (!response || !memmap_request.response)
+        return 0;
+
+    *response = memmap_request.response;
+
+    return 1;
+}
+
+
+int limine_base_revision_supported(void)
+{
+    return LIMINE_BASE_REVISION_SUPPORTED(limine_base_revision);
+}
+
+
+int limine_get_rsdp_struct(const struct rsdp** rsdp)
+{
+    uint64_t rsdp_addr   = 0;
+
+    if (!limine_get_rsdp_address(&rsdp_addr))  return 0;
+
+    *rsdp = (const struct rsdp*)(uintptr_t)rsdp_addr;
 
     return 1;
 }

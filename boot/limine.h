@@ -10,6 +10,7 @@
  *          - Framebuffer information provided by the Limine framebuffer
  *            response.
  *          - Font data supplied through the Limine module request.
+ *          - RSDP supplied through the Limine module request.
  *
  *          This header exposes simplified interfaces that abstract
  *          the underlying Limine protocol structures.
@@ -26,8 +27,10 @@
  */
 
 #pragma once
-
+#include <stddef.h>
+#include <include/limine.h>
 #include "framebuffer.h"
+#include <kernel/firmware/acpi/rsdp.h>
 
 /**
  * @brief Retrieves framebuffer information from Limine.
@@ -57,10 +60,58 @@ int limine_framebuffer_init(volatile struct framebuffer* boot_fb);
  * @param size Pointer to a variable that receives the font data size in bytes.
  *
  * @return 1 if the font module was successfully retrieved,
- *         or 0 if the module response is unavailable or contains no modules.
+ * @return 0 if the module response is unavailable or contains no modules.
  *
  * @note The font data is not copied. The returned address references
  *       memory provided by the bootloader.
  * @note The returned memory must remain accessible while it is in use.
  */
-int limint_load_font(void** address, uint64_t* size);
+int limine_load_font(void** address, uint64_t* size);
+
+
+/**
+ * @brief Retrieves the physical address of the ACPI RSDP.
+ *
+ * @param address Receives the RSDP physical address.
+ * @return 1 if available.
+ * @return 0 if unavailable.
+ */
+int limine_get_rsdp_address(uint64_t* address);
+
+/**
+ * @brief Retrieves the RSDP structure.
+ *
+ * @param rsdp Receives the RSDP structure response.
+ * 
+ * @return 1 if available.
+ * @return 0 if unavailable.
+ */
+int limine_get_rsdp_struct(const struct rsdp** rsdp);
+
+
+/**
+ * @brief Retrieves HHDM offset.
+ *
+ * @param address Receives the RHHDM offset.
+ * @return 1 if available.
+ * @return 0 if unavailable.
+ */
+int limine_get_hhdm_offset(uint64_t* offset);
+
+/**
+ * @brief Retrieves the physical memory map from Limine.
+ *
+ * @param response Receives the memory map response.
+ *
+ * @return 1 if the response is available.
+ * @return 0 if the response is unavailable.
+ */
+int limine_get_memory_map(volatile struct limine_memmap_response** response);
+
+/**
+ * @brief Checks if base revision is supported by limine.
+ *
+ * @return 1 if the response is available.
+ * @return 0 if the response is unavailable.
+ */
+int limine_base_revision_supported(void);

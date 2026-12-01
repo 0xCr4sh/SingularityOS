@@ -27,6 +27,7 @@
 
 #include <kernel/lib/string/stringfuncs.h>
 #include <kernel/lib/format/format.h>
+#include <kernel/arch/x86_64/io/io.h>
 
 /**
  * @brief Base I/O port address of the first serial port (COM1).
@@ -36,38 +37,7 @@
  */
 #define COM1 0x3F8
 
-/**
- * @brief Writes an 8-bit value to an x86 I/O port.
- *
- * @details Uses the OUT instruction to transfer a byte from the CPU to the
- *          specified I/O port.
- *
- * @param port I/O port address.
- * @param value 8-bit value to write.
- */
-static inline void outb(uint16_t port, uint8_t value)
-{
-    __asm__ volatile ("outb %0, %1" : : "a"(value), "Nd"(port));
-}
 
-/**
- * @brief Reads an 8-bit value from an x86 I/O port.
- *
- * @details Uses the IN instruction to retrieve a byte from the specified
- *          I/O port.
- *
- * @param port I/O port address.
- *
- * @return The 8-bit value read from the port.
- */
-static inline uint8_t inb(uint16_t port)
-{
-    uint8_t value;
-
-    __asm__ volatile ("inb %1, %0" : "=a" (value) : "Nd"(port));
-
-    return value;
-}
 
 
 void serial_init(void)

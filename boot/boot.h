@@ -16,6 +16,7 @@
 
 
 #include "framebuffer.h"
+#include <kernel/firmware/acpi/rsdp.h>
 
 /**
  * @brief Represents a module loaded into memory by the bootloader.
@@ -43,15 +44,17 @@ struct boot_info {
     /** @brief Framebuffer information provided by the bootloader. */
     volatile struct framebuffer framebuffer;
 
+    /** @brief RSDP provided by the bootloader. */
+    const struct rsdp* rsdp;
+
+    uint64_t hhdm_offset;
+
     /** @brief Loaded font module information. */
     struct boot_module font;
 };
 
 /**
  * @brief Initializes the kernel's boot information structure.
- *
- * @details Retrieves framebuffer information and loads the font module
- *          through the Limine bootloader interface.
  *
  * @param bi Pointer to the boot information structure to initialize.
  *
@@ -61,3 +64,25 @@ struct boot_info {
  * @note The caller must provide a valid pointer to a boot_info structure.
  */
 int init_boot_info(struct boot_info* bi);
+
+
+/**
+ * @brief Retrieves the HHDM offset from the bootloader.
+ *
+ * @param offset Pointer to the destination variable.
+ *
+ * @return 1 if retreival was successful.
+ * @return 0 if retreival was unsuccessful.
+ */
+int get_hhdm_offset(uint64_t* offset);
+
+
+/**
+ * @brief Retrieves the RSDP struct from the bootloader.
+ *
+ * @param rsdp Receives the retreived struct.
+ *
+ * @return 1 if retreival was successful.
+ * @return 0 if retreival was unsuccessful.
+ */
+int get_rsdp(const struct rsdp** rsdp);
