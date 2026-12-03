@@ -89,3 +89,11 @@ void pic_init(void) {
     pic_write_data(PIC_MASTER_DATA_PORT, 0xFF);
     pic_write_data(PIC_SLAVE_DATA_PORT,  0xFF);
 }
+
+void lapic_disable(void)
+{
+    uint32_t lo, hi;
+    asm volatile ("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1B));
+    lo &= ~((1u << 11) | (1u << 10));   // APIC enable and x2APIC bits
+    asm volatile ("wrmsr" :: "a"(lo), "d"(hi), "c"(0x1B));
+}

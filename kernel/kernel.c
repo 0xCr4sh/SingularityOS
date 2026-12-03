@@ -46,9 +46,6 @@
 #include <kernel/driver/input/ps2/ps2_controller.h>
 #include <kernel/driver/input/ps2/ps2_keyboard.h>
 #include <kernel/driver/pic/pic.h>
-#include <kernel/firmware/acpi/acpi.h>
-#include <kernel/arch/x86_64/io/io.h>
-#include <kernel/arch/x86_64/interrupts/interrupts.h>
 
 /**
  * @brief Kernel entry point.
@@ -65,14 +62,6 @@
  *
  * @note This function does not return.
  */
-
- static void lapic_disable(void)
-{
-    uint32_t lo, hi;
-    asm volatile ("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1B));
-    lo &= ~((1u << 11) | (1u << 10));   // APIC enable and x2APIC bits
-    asm volatile ("wrmsr" :: "a"(lo), "d"(hi), "c"(0x1B));
-}
 
 void kernel_main(void)
 {
@@ -98,7 +87,7 @@ void kernel_main(void)
         goto halt;
     }
 
-    asm volatile ("cli");
+    __asm__ volatile ("cli");
     
     /* CPU structures */
     gdt_init();
@@ -106,8 +95,8 @@ void kernel_main(void)
     
     /* Interrupt infrastructure */
     idt_init();
-    lapic_disable();
 
+    lapic_disable();
     pic_init();
     
     /* Hardware */
@@ -137,8 +126,7 @@ void kernel_main(void)
     }
 
     ps2_flush_output_buffer();   // a stale byte can block further IRQ1s
-    serial_printf("PIC mask=0x%x\n", inb(0x21));
-    asm volatile ("sti");
+    __asm__ volatile ("sti");
 
     
     console_printf("Booting SingularityOS.\n");
@@ -154,11 +142,19 @@ void kernel_main(void)
             console_printf("w");
         }
 
-        // Other kernel work...
+        __asm__ volatile (
+            "sti\n\t"
+            "hlt"
+            ::: "memory"
+        );
+
     }
 
     halt:
     for (;;) {
-        __asm__ volatile ("hlt");
+        __asm__ volatile (
+            "cli\n"
+            "hlt"
+        );
     }
 }
