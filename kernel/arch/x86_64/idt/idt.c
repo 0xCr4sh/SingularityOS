@@ -62,7 +62,23 @@ static struct idtr idtr;
     X(28)           \
     X(29)           \
     X(30)           \
-    X(31)
+    X(31)           \
+    X(32)           \
+    X(33)           \
+    X(34)           \
+    X(35)           \
+    X(36)           \
+    X(37)           \
+    X(38)           \
+    X(39)           \
+    X(40)           \
+    X(41)           \
+    X(42)           \
+    X(43)           \
+    X(44)           \
+    X(45)           \
+    X(46)           \
+    X(47)
 
 #define DECLARE_ISR(vector) extern void isr##vector(void);
 
@@ -72,7 +88,7 @@ ISR_LIST(DECLARE_ISR)
 
 #define ISR_POINTER(vector) isr##vector,
 
-static void (*isr_stubs[32])(void) = {
+static void (*interrupt_stubs[48])(void) = {
     ISR_LIST(ISR_POINTER)
 };
 
@@ -88,6 +104,8 @@ static void (*isr_stubs[32])(void) = {
  */
 static void idt_load(const struct idtr *descriptor)
 {
+    if (!descriptor) return;
+
     // lidt [address]
     __asm__ volatile(
         "lidt %0"
@@ -110,10 +128,10 @@ void idt_init(void)
         idt[i] = (struct idt_entry){0};
     }
 
-    for (uint8_t i = 0; i < 32; i++)
+    for (uint8_t i = 0; i < 48; i++)
     {
         uint8_t ist = (i == 8) ? 1 : 0;
-        idt_set_entry(i, isr_stubs[i], GDT_KERNEL_CODE_SELECTOR, 0x8E, ist);
+        idt_set_entry(i, interrupt_stubs[i], GDT_KERNEL_CODE_SELECTOR, 0x8E, ist);
     }
 
     idtr.limit = (sizeof(struct idt_entry) * 256) - 1;
@@ -143,6 +161,8 @@ void idt_set_entry(
     uint8_t ist
 )
 {
+    if (!handler) return;
+
     uint64_t address = (uint64_t)handler;
 
     idt[vector].offset_low      =   address & 0xFFFF;

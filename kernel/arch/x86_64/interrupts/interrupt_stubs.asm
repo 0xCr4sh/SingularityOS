@@ -3,7 +3,7 @@
 
 section .text
 
-extern exception_dispatcher
+extern interrupt_dispatcher
 
 
 ;; Macro for exceptions that DO NOT push an error code
@@ -28,6 +28,11 @@ isr%1:
 ; ---------------------------------------------------------
 ; Interrupts
 ; ---------------------------------------------------------
+
+; ---------------------------------------------------------
+; CPU Exceptions
+; ---------------------------------------------------------
+
 ISR_NOERRCODE   0
 ISR_NOERRCODE   1
 ISR_NOERRCODE   2
@@ -60,6 +65,27 @@ ISR_NOERRCODE   28
 ISR_ERRCODE     29
 ISR_ERRCODE     30
 ISR_NOERRCODE   31
+
+; ---------------------------------------------------------
+; Hardware IRQs (Legacy PIC)
+; ---------------------------------------------------------
+ISR_NOERRCODE 32
+ISR_NOERRCODE 33
+ISR_NOERRCODE 34
+ISR_NOERRCODE 35
+ISR_NOERRCODE 36
+ISR_NOERRCODE 37
+ISR_NOERRCODE 38
+ISR_NOERRCODE 39
+
+ISR_NOERRCODE 40
+ISR_NOERRCODE 41
+ISR_NOERRCODE 42
+ISR_NOERRCODE 43
+ISR_NOERRCODE 44
+ISR_NOERRCODE 45
+ISR_NOERRCODE 46
+ISR_NOERRCODE 47
 
 ; ---------------------------------------------------------
 ; Common interrupt handler
@@ -95,7 +121,7 @@ isr_common_stub:
     ; Align the stack to 16 bytes before calling C.
     and rsp, -16
 
-    call exception_dispatcher
+    call interrupt_dispatcher
 
     ; Restore the original interrupt stack.
     mov rsp, r12

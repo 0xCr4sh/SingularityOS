@@ -290,3 +290,19 @@ bool ps2_controller_init(void) {
 const struct ps2_controller* ps2_controller_get_state() {
     return &controller;
 }
+
+bool ps2_enable_first_port_irq(void) {
+    uint8_t config = 0;
+    if (!ps2_read_config(&config)) return false;
+
+    config |= PS2_CONFIG_FIRST_IRQ;    // Enable first IRQ
+
+    if (!ps2_write_config(config)) return false;
+
+    // verifying
+    if (!ps2_read_config(&config)) return false;
+
+    if (!(config & PS2_CONFIG_FIRST_IRQ)) return false;
+
+    return true;
+}

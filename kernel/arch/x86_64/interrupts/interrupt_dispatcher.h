@@ -1,6 +1,6 @@
 
 /**
- * @file exception.h
+ * @file interrupt_dispatcher.h
  * @brief Declares the CPU exception handling interface for x86-64.
  *
  * @details Provides the interface for dispatching CPU exceptions
@@ -25,13 +25,13 @@
 #include "interrupt_frame.h"
 
 /**
- * @brief Dispatches a CPU exception to the appropriate handler.
+ * @brief Dispatches a CPU interrupt to the appropriate handler.
  *
  * @details Called by the common assembly interrupt handler when
  *          a CPU exception occurs.
  *
- *          Identifies the exception using its vector number and
- *          reports the saved CPU state, including the exception
+ *          Identifies the interrupt using its vector number and
+ *          reports the saved CPU state, including the interrupt
  *          name, error code, instruction pointer, code segment,
  *          and processor flags.
  *
@@ -45,4 +45,4 @@
  *
  * @warning This implementation does not support exception recovery.
  */
-void exception_dispatcher(struct interrupt_frame *frame);
+void interrupt_dispatcher(struct interrupt_frame *frame);

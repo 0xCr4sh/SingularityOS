@@ -1,42 +1,7 @@
-/**
- * @file exception.c
- * @brief Implements CPU exception identification and dispatching.
- *
- * @details Provides functionality for identifying x86-64 CPU
- *          exceptions using their vector numbers and dispatching
- *          them to the exception reporting routine.
- *
- *          Includes human-readable names for the architecturally
- *          defined exception vectors (0-31).
- *
- *          When an exception occurs, the dispatcher reports the
- *          exception name, vector number, error code, instruction
- *          pointer, code segment, and processor flags.
- *
- *          Exception information is printed to both the framebuffer
- *          console and serial output for debugging purposes.
- *
- *          Since exception recovery is not yet implemented, the
- *          dispatcher disables interrupts and halts the CPU after
- *          reporting the exception.
- *
- * @author ridham
- * @date 2026-11-02
- *
- * @note Depends on the interrupt_frame structure supplied by the
- *       common assembly interrupt handler.
- *
- * @warning Exceptions are currently fatal and cannot be recovered.
- *
- * @bug No known bugs.
- */
-
-
-#include "exception.h"
+#include "exception_dispatcher.h"
 #include <kernel/defs.h>
-#include <kernel/graphics/console/console.h>
 #include <kernel/driver/serial/serial.h>
-
+#include <kernel/graphics/console/console.h>
 
 /**
  * @brief Returns the name of a CPU exception.
@@ -85,15 +50,7 @@ static const char *exception_name(uint64_t vector)
     }
 }
 
-
-void exception_dispatcher(struct interrupt_frame *frame)
-{
-    if (frame == nullptr)
-    {
-        return;
-    }
-
-
+static void print_cpu_exception(struct interrupt_frame *frame) {
     console_clear();
     console_printf("\n");
     console_printf("================================\n");
@@ -123,11 +80,21 @@ void exception_dispatcher(struct interrupt_frame *frame)
     serial_printf("RFLAGS:     %p\n", frame->rflags);
 
     serial_printf("================================\n");
+}
+
+
+void exception_dispatcher(struct interrupt_frame *frame) {
+    if (frame == nullptr || frame->vector > 31)
+        return;
+
+    print_cpu_exception(frame);
 
     /*
      * For now, we don't have exception recovery.
      * Halt the CPU instead of continuing execution.
      */
-    for (;;)
-        __asm__ volatile ("cli; hlt");
+    for (;;) {
+        __asm__ volatile ("cli");
+        __asm__ volatile ("hlt");
+    }
 }

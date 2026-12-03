@@ -14,7 +14,7 @@ void keyboard_process_event(
 ) {
     if (!state || !event) return;
 
-    if (event->key > KEY_UNKNOWN && event->key < KEY_CODE_COUNT) return;
+    if (event->key <= KEY_UNKNOWN || event->key >= KEY_CODE_COUNT) return;
 
     if (!state->down[event->key] && event->pressed)
         state->pressed[event->key]  = true;

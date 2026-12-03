@@ -45,6 +45,10 @@
 #include <kernel/arch/x86_64/tss/tss.h>
 #include <kernel/driver/input/ps2/ps2_controller.h>
 #include <kernel/driver/input/ps2/ps2_keyboard.h>
+#include <kernel/driver/pic/pic.h>
+#include <kernel/firmware/acpi/acpi.h>
+#include <kernel/arch/x86_64/io/io.h>
+#include <kernel/arch/x86_64/interrupts/interrupts.h>
 
 /**
  * @brief Kernel entry point.
@@ -61,6 +65,15 @@
  *
  * @note This function does not return.
  */
+
+ static void lapic_disable(void)
+{
+    uint32_t lo, hi;
+    asm volatile ("rdmsr" : "=a"(lo), "=d"(hi) : "c"(0x1B));
+    lo &= ~((1u << 11) | (1u << 10));   // APIC enable and x2APIC bits
+    asm volatile ("wrmsr" :: "a"(lo), "d"(hi), "c"(0x1B));
+}
+
 void kernel_main(void)
 {
     cpu_init();
@@ -85,50 +98,64 @@ void kernel_main(void)
         goto halt;
     }
 
+    asm volatile ("cli");
+    
+    /* CPU structures */
     gdt_init();
     tss_init();
+    
+    /* Interrupt infrastructure */
     idt_init();
+    lapic_disable();
 
-    if (!ps2_controller_init())
+    pic_init();
+    
+    /* Hardware */
+
+    if (ps2_controller_init()) {
+        /* Keyboard */
+        if (ps2_keyboard_init()) {
+            /* Enable keyboard interrupt at the controller */
+            if (ps2_enable_first_port_irq()) {
+                /* Allow keyboard IRQ through the PIC */
+                pic_clear_mask(1);
+            }
+            else {
+                console_printf("pic driver failure: pic_clear_mask failed.\n");
+                serial_printf("pic driver failure: pic_clear_mask failed.\n");
+            }
+        }
+        else {
+            console_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
+            serial_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
+        }
+    }
+    else
     {
         console_printf("ps2 controller driver failure: ps2_controller_init failed.\n");
         serial_printf("ps2 controller driver failure: ps2_controller_init failed.\n");
-        goto halt;
     }
 
-    if (!ps2_keyboard_init())
-    {
-        console_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
-        serial_printf("ps2 keyboard driver failure: ps2_keyboard_init failed.\n");
-    }
+    ps2_flush_output_buffer();   // a stale byte can block further IRQ1s
+    serial_printf("PIC mask=0x%x\n", inb(0x21));
+    asm volatile ("sti");
 
+    
     console_printf("Booting SingularityOS.\n");
 
-
+    struct keyboard_state state = {0};
     struct ps2_scancode_decoder decoder = {0};
-    struct keyboard_state keyboard = {0};
 
-    while (true) {
-        keyboard_begin_frame(&keyboard);
-
-
-        uint8_t scancode;
-
-        if (!ps2_keyboard_poll(&scancode))
-            continue;
-
-        struct ps2_key_event event;
-
-        if (!ps2_scancode_decode(&decoder, scancode, &event))
-            continue;
-
-        ps2_keyboard_process_event(&keyboard, &event);
-
-        if (keyboard_is_key_down(&keyboard, KEY_W)) {
+    while (1) {
+        keyboard_begin_frame(&state);
+        ps2_keyboard_process_input(&decoder, &state);
+        
+        if (keyboard_is_key_down(&state, KEY_W)) {
             console_printf("w");
         }
-    }
 
+        // Other kernel work...
+    }
 
     halt:
     for (;;) {

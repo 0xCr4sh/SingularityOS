@@ -23,8 +23,6 @@
 
 #pragma once
 
-#include <stdint.h>
-
 /**
  * @brief Represents a boolean value.
  *
@@ -34,7 +32,7 @@
  *
  * Uses int as its underlying type.
  */
-typedef enum bool : uint8_t
+typedef enum bool : unsigned char
 {
     false = 0,
     true = 1

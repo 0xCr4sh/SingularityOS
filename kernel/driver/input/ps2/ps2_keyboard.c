@@ -2,6 +2,10 @@
 #include "ps2_keyboard.h"
 #include "ps2_controller.h"
 #include "ps2_keymap.h"
+#include <kernel/lib/data_structures/circular_queue/circular_queue.h>
+#include <kernel/arch/x86_64/interrupts/irq_dispatcher.h>
+#include <kernel/arch/x86_64/interrupts/interrupts.h>
+#include <kernel/arch/x86_64/io/io.h>
 
 #define PS2_KEYBOARD_CMD_RESET          0xFF
 #define PS2_KEYBOARD_RESPONSE_ACK       0xFA
@@ -23,7 +27,28 @@
 #define PS2_KEYBOARD_CMD_MAX_ATTEMPTS 5
 
 
-struct ps2_keyboard keyboard = {0};
+static struct circular_queue scancode_queue;
+static struct ps2_keyboard keyboard = {0};
+
+static void keyboard_irq_handler(struct interrupt_frame* frame) {
+    (void)frame;
+
+    uint8_t status = inb(0x64);
+
+    if (!(status & 0x01))
+        return;
+
+    if (status & 0x20)
+        return;
+
+    uint8_t scancode = inb(0x60);
+
+    circular_queue_enqueue(
+        &scancode_queue,
+        &scancode,
+        sizeof(scancode)
+    );
+}
 
 
 bool ps2_keyboard_send(uint8_t data) {
@@ -125,6 +150,10 @@ bool ps2_keyboard_init(void) {
 
     if (!ps2_keyboard_set_scancode_set(PS2_KEYBOARD_SCANCODE_SET_2)) return false;
 
+    circular_queue_init(&scancode_queue);
+
+    if (!irq_register_handler(1, keyboard_irq_handler)) return false;
+    
     if (!ps2_keyboard_enable_scanning()) return false;
 
     keyboard.initialized = true;
@@ -155,4 +184,34 @@ void ps2_keyboard_process_event(struct keyboard_state* state, const struct ps2_k
     if (kevent.key == KEY_UNKNOWN) return;
 
     keyboard_process_event(state, &kevent);
+}
+
+bool ps2_keyboard_get_scancode(uint8_t* scancode) {
+    if (!scancode) return false;
+
+    uint64_t rflags = irq_save();
+    
+    if (!circular_queue_dequeue(&scancode_queue, scancode, sizeof(uint8_t))) {
+        irq_restore(rflags);
+        return false;
+    }
+
+    irq_restore(rflags);
+
+    return true;
+}
+
+void ps2_keyboard_process_input(struct ps2_scancode_decoder* decoder, struct keyboard_state* state) {
+    if (!decoder || !state) return;
+
+
+    uint8_t scancode;
+    while (ps2_keyboard_get_scancode(&scancode)) {
+        struct ps2_key_event event;
+
+        if (!ps2_scancode_decode(decoder, scancode, &event))
+            continue;
+
+        ps2_keyboard_process_event(state, &event);
+    }
 }

@@ -28,6 +28,8 @@ bool ps2_disable_second_port(void);
 bool ps2_enable_first_port(void);
 bool ps2_enable_second_port(void);
 
+bool ps2_enable_first_port_irq(void);
+
 bool ps2_flush_output_buffer(void);
 
 bool ps2_read_config(uint8_t *config);
