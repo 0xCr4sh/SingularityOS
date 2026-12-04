@@ -35,7 +35,8 @@ bool keyboard_is_key_pressed(
 ) {
     if (!state) return false;
 
-    if (key > KEY_UNKNOWN && key < KEY_CODE_COUNT) false;
+    if (key <= KEY_UNKNOWN || key >= KEY_CODE_COUNT)
+        return false;
 
     return state->pressed[key];
 }
@@ -46,7 +47,8 @@ bool keyboard_is_key_down(
 ) {
     if (!state) return false;
 
-    if (key > KEY_UNKNOWN && key < KEY_CODE_COUNT) false;
+    if (key <= KEY_UNKNOWN || key >= KEY_CODE_COUNT)
+        return false;
 
     return state->down[key];
 }
@@ -58,7 +60,8 @@ bool keyboard_is_key_released(
 ) {
     if (!state) return false;
 
-    if (key > KEY_UNKNOWN && key < KEY_CODE_COUNT) false;
+    if (key <= KEY_UNKNOWN || key >= KEY_CODE_COUNT)
+        return false;
 
     return state->released[key];
 }
